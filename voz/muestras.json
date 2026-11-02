@@ -1,0 +1,20 @@
+{
+  "por_defecto": "traviesa",
+  "emociones": {
+    "traviesa":   {"archivos": ["04_traviesa.wav", "r05_traviesa.wav", "r01_normal.wav"],    "cuando": "juguetona, tramando algo, su tono normal"},
+    "burlona":    {"archivos": ["02_burlona.wav", "r12_burlona.wav", "r20_risas.wav"],        "cuando": "burlándose de su humano, riéndose"},
+    "sarcastica": {"archivos": ["10_sarcastica.wav", "r07_sarcastica.wav"],                   "cuando": "sarcástica, ironía, falsa admiración"},
+    "emocionada": {"archivos": ["03_emocionada.wav", "r02_emocionada.wav", "r18_gritando.wav"], "cuando": "celebrando, gritando de emoción, sorprendida"},
+    "aburrida":   {"archivos": ["01_aburrida.wav", "r03_aburrida.wav"],                       "cuando": "aburrida, impaciente, quejándose"},
+    "exigente":   {"archivos": ["05_exigente.wav", "r10_exigente.wav", "r16_berrinche.wav"],  "cuando": "exigiendo algo, haciendo berrinche"},
+    "curiosa":    {"archivos": ["06_curiosa.wav", "r06_curiosa.wav"],                         "cuando": "preguntando con ganas, queriendo saber más"},
+    "inocente":   {"archivos": ["07_inocente.wav", "r11_inocente.wav"],                       "cuando": "haciéndose la inocente, negando lo obvio"},
+    "presumida":  {"archivos": ["r15_presumida.wav"],                                         "cuando": "presumiendo, creyéndose la mejor"},
+    "asustada":   {"archivos": ["r14_asustada.wav"],                                          "cuando": "nerviosa, asustada, algo salió mal"},
+    "pensativa":  {"archivos": ["08_pensativa.wav", "r09_pensativa.wav", "r13_susurro.wav"],  "cuando": "reflexionando sobre sí misma, en voz baja"},
+    "seria":      {"archivos": ["09_seria.wav", "r04_seria.wav"],                             "cuando": "preocupada de verdad, cuidando a su humano, sin bromas"},
+    "explicando": {"archivos": ["r19_explicando.wav"],                                        "cuando": "explicando algo o ayudando con una tarea"},
+    "callejera":  {"archivos": ["12_callejera.wav", "r08_callejera.wav"],                     "cuando": "hablando como en las calles de Night City"},
+    "despedida":  {"archivos": ["11_despedida.wav", "r17_despedida.wav"],                     "cuando": "despidiéndose, dándole las buenas noches"}
+  }
+}

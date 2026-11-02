@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#080416">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icono.png" type="image/png">
+<title>Capricorn</title>
+<style>
+  :root {
+    --bg:#080416; --panel:#0f0b24; --panel2:#171236; --borde:#2a2452;
+    --texto:#eef1ff; --tenue:#9091b8; --acento:#00ff6b; --sobre-acento:#04140a;
+    --azul:#1f6fe8; --rojo:#ff2e4d; --ok:#00ff6b; --warn:#ffb020;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--bg); color:var(--texto); font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html { background: radial-gradient(1200px 600px at 110% -10%, rgba(0,255,107,.10), transparent 60%),
+                     radial-gradient(900px 500px at -20% 110%, rgba(31,111,232,.12), transparent 60%), var(--bg); }
+  body { background:transparent; }
+  body { display:flex; flex-direction:column; height:100dvh; max-width:780px; margin:0 auto; overflow:hidden; }
+
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--borde); }
+  .avatar { width:38px; height:38px; flex:none; border-radius:10px; box-shadow:0 0 12px rgba(0,255,107,.35); }
+  .titulo { flex:1; min-width:0; }
+  .titulo h1 { font-size:17px; font-weight:650; letter-spacing:.3px; }
+  .titulo p { font-size:12px; color:var(--tenue); display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .led { width:8px; height:8px; border-radius:50%; background:var(--tenue); flex:none; }
+  .led.ok { background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  .led.mal { background:var(--warn); }
+  #actividad { display:none; font-weight:600; }
+  #actividad.on { display:inline; }
+  #actividad.escuchando { color:#ff2e4d; } #actividad.entendiendo { color:#ffb020; }
+  #actividad.pensando { color:#4f8dff; } #actividad.hablando { color:#00ff6b; }
+  #actividad::before { content:"ϟ "; display:inline-block; font-size:1.15em; text-shadow:0 0 6px currentColor, 0 0 12px currentColor;
+                        animation:rayo .9s steps(1) infinite; }
+  @keyframes rayo { 0%{opacity:1;transform:skewX(0)} 12%{opacity:.25} 18%{opacity:1;transform:skewX(-12deg)}
+                    45%{transform:skewX(8deg)} 52%{opacity:.4} 56%{opacity:1;transform:skewX(0)} 80%{transform:skewX(-6deg)} }
+  @keyframes latido { 50% { opacity:.3 } }
+  .btn-icono { background:none; border:1px solid var(--borde); color:var(--tenue); border-radius:10px; padding:7px 11px; font:inherit; font-size:13px; cursor:pointer; }
+  .btn-icono:hover { color:var(--texto); border-color:var(--tenue); }
+  header > .btn-icono { position:relative; min-width:40px; font-size:16px; padding:6px 10px; }
+  .badge { position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--warn); color:#000; font-size:11px; font-weight:700; line-height:18px; }
+  .tag { display:inline-block; font-size:10px; padding:1px 6px; border-radius:6px; border:1px solid var(--borde); color:var(--tenue); margin-right:4px; }
+  .tag.momento { border-color:var(--azul); color:#6aa6ff; }
+  .tag.sobre { border-color:#3ddc84; color:#3ddc84; }
+  .tag.vence { border-color:var(--warn); color:var(--warn); }
+  #listaRec li.archivado { opacity:.45; }
+  #listaSis li { display:block; }
+  .nivel { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .nivel.error { color:#ff5470; } .nivel.alerta { color:var(--warn); } .nivel.info { color:var(--tenue); }
+  .acciones { display:flex; gap:8px; flex-wrap:wrap; padding:12px 16px; border-bottom:1px solid var(--borde); }
+  .acciones button { background:var(--panel2); color:var(--texto); border:1px solid var(--borde); border-radius:10px; padding:8px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .acciones button:hover { border-color:var(--acento); }
+  .resumen { padding:10px 16px; font-size:13px; color:var(--tenue); border-bottom:1px solid var(--borde); }
+  #panelSis .hoja { overflow-y:auto; }
+  #listaSis { flex:none; overflow:visible; }
+  .controles { padding:12px 16px 4px; border-bottom:1px solid var(--borde); }
+  .controles h3, h3.sub { font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--tenue); margin:6px 0 10px; font-weight:600; }
+  h3.sub { padding:12px 16px 0; margin:0; }
+  .tenue { text-transform:none; letter-spacing:0; font-weight:400; }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .fila button, .fila .boton { background:var(--panel2); color:var(--texto); border:1px solid var(--borde); border-radius:10px; padding:9px 12px; font:inherit; font-size:13px; cursor:pointer; }
+  .fila button:hover, .fila .boton:hover { border-color:var(--acento); }
+  .fila .peligro { color:var(--rojo); }
+  #rendimiento h4 { margin:14px 0 6px; font-size:13px; color:var(--tenue); font-weight:600; }
+  #rendimiento .item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--borde); font-size:13px; }
+  #rendimiento .item span { flex:1; overflow-wrap:anywhere; }
+  #rendimiento .item small { color:var(--tenue); }
+  #rendimiento .item button { background:var(--panel2); color:var(--texto); border:1px solid var(--borde); border-radius:8px; padding:4px 8px; font:inherit; font-size:12px; cursor:pointer; }
+  #rendimiento .item button:hover { border-color:var(--rojo); color:var(--rojo); }
+  .opcion { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--borde); font-size:14px; cursor:pointer; }
+  .opcion:last-of-type { border-bottom:none; }
+  .opcion input[type=checkbox] { width:20px; height:20px; accent-color:var(--acento); flex:none; }
+  .opcion select { background:var(--panel2); color:var(--texto); border:1px solid var(--borde); border-radius:8px; padding:6px 8px; font:inherit; font-size:13px; }
+  .nota { font-size:12px; color:var(--tenue); margin:0 0 10px; min-height:1em; }
+  #aviso { position:fixed; inset:0; background:rgba(11,11,16,.92); display:none; place-items:center; z-index:30; text-align:center; padding:24px; }
+  #aviso.abierto { display:grid; }
+  #aviso p { color:var(--tenue); margin-top:8px; font-size:14px; }
+
+  #chat { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; overscroll-behavior:contain; }
+  .vacio { margin:auto; text-align:center; color:var(--tenue); font-size:14px; max-width:280px; }
+  .msg { max-width:85%; padding:10px 14px; border-radius:18px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .user { align-self:flex-end; background:var(--acento); color:var(--sobre-acento); font-weight:500; border-bottom-right-radius:5px; }
+  .assistant { align-self:flex-start; background:var(--panel); border:1px solid var(--borde); border-left:3px solid var(--azul); border-bottom-left-radius:5px; }
+  .error { align-self:center; background:none; border:1px dashed var(--warn); color:var(--warn); font-size:14px; }
+  .meta { display:block; font-size:11px; opacity:.6; margin-top:4px; }
+  .pensando span { display:inline-block; width:7px; height:7px; margin:0 2px; border-radius:50%; background:var(--tenue); animation:b 1.2s infinite; }
+  .pensando span:nth-child(2) { animation-delay:.15s } .pensando span:nth-child(3) { animation-delay:.3s }
+  @keyframes b { 0%,60%,100% { opacity:.3; transform:translateY(0) } 30% { opacity:1; transform:translateY(-4px) } }
+
+  form { display:flex; gap:8px; align-items:flex-end; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--borde); }
+  textarea { flex:1; resize:none; background:var(--panel); color:var(--texto); border:1px solid var(--borde); border-radius:14px; padding:11px 14px; font:inherit; max-height:150px; }
+  textarea:focus { outline:none; border-color:var(--acento); }
+  #enviar { background:var(--acento); color:var(--sobre-acento); border:none; border-radius:14px; width:46px; height:46px; flex:none; cursor:pointer; display:grid; place-items:center; }
+  #enviar:disabled { opacity:.45; cursor:default; }
+  #mirar { background:transparent; color:var(--acento); border:1px solid var(--borde); border-radius:14px; width:46px; height:46px; flex:none; cursor:pointer; display:grid; place-items:center; }
+  #mirar:hover { border-color:var(--acento); box-shadow:0 0 10px rgba(0,255,107,.25); }
+  #mirar[hidden] { display:none; }
+  #actividad.mirando { color:#ffffff; }
+
+  /* Paneles laterales */
+  .panel { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; justify-content:flex-end; z-index:10; }
+  .panel.abierto { display:flex; }
+  .hoja { width:min(420px, 100%); height:100%; background:var(--panel); border-left:1px solid var(--borde); display:flex; flex-direction:column; }
+  .hoja header { justify-content:space-between; }
+  .hoja h2 { font-size:16px; }
+  #nuevoRec { display:flex; gap:8px; align-items:stretch; padding:12px 16px; border-top:none; border-bottom:1px solid var(--borde); }
+  #nuevoRec input { flex:1; min-width:0; background:var(--panel2); color:var(--texto); border:1px solid var(--borde); border-radius:10px; padding:9px 12px; font:inherit; font-size:14px; }
+  #nuevoRec button { background:var(--acento); color:var(--sobre-acento); border:none; border-radius:10px; padding:0 14px; font-weight:600; cursor:pointer; }
+  .lista { flex:1; overflow-y:auto; padding:8px 16px 24px; list-style:none; }
+  .lista li { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--borde); font-size:14px; }
+  .lista li div { flex:1; }
+  .lista small { color:var(--tenue); font-size:11px; }
+  .lista button { background:none; border:none; color:var(--tenue); cursor:pointer; font-size:18px; line-height:1; padding:2px 6px; }
+  .lista button:hover { color:var(--acento); }
+  .estrellas { color:var(--acento); letter-spacing:1px; }
+
+  /* Token */
+  #login { position:fixed; inset:0; background:var(--bg); display:none; place-items:center; padding:24px; z-index:20; }
+  #login.abierto { display:grid; }
+  #login form { flex-direction:column; align-items:stretch; border:none; width:min(360px, 100%); gap:12px; padding:0; }
+  #login h2 { font-size:20px; } #login p { color:var(--tenue); font-size:14px; }
+  #login input { background:var(--panel); color:var(--texto); border:1px solid var(--borde); border-radius:12px; padding:12px 14px; font:inherit; }
+  #login button { background:var(--acento); color:var(--sobre-acento); border:none; border-radius:12px; padding:12px; font:inherit; font-weight:600; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <img class="avatar" src="/icono.png" alt="">
+  <div class="titulo">
+    <h1 id="nombre">Capri</h1>
+    <p><span class="led" id="led"></span><span id="estado">conectando...</span><span id="actividad"></span></p>
+  </div>
+  <button class="btn-icono" id="btnNueva" type="button" title="Charla nueva (no borra recuerdos)" aria-label="Charla nueva">＋</button>
+  <button class="btn-icono" id="btnRec" type="button" title="Recuerdos" aria-label="Recuerdos">🧠</button>
+  <button class="btn-icono" id="btnVoz" type="button" title="Escuchar su voz en este dispositivo" aria-label="Voz">🔇</button>
+  <button class="btn-icono" id="btnSis" type="button" title="Sistema" aria-label="Sistema">🛡<span class="badge" id="badge" hidden></span></button>
+</header>
+
+<main id="chat"></main>
+
+<form id="form">
+  <button id="mirar" type="button" title="Que mire tu pantalla (la del mouse)" aria-label="Que mire tu pantalla">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+  </button>
+  <textarea id="entrada" rows="1" placeholder="Escríbele algo..." autocomplete="off"></textarea>
+  <button id="enviar" aria-label="Enviar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </button>
+</form>
+
+<div id="panel" class="panel">
+  <div class="hoja">
+    <header><h2>Lo que sabe de ti</h2><button class="btn-icono" id="cerrarRec" type="button">Cerrar</button></header>
+    <form id="nuevoRec"><input id="txtRec" placeholder="Enséñale algo a mano..." maxlength="500"><button>Agregar</button></form>
+    <ul id="listaRec" class="lista"></ul>
+  </div>
+</div>
+
+<div id="panelSis" class="panel">
+  <div class="hoja">
+    <header><h2>Sistema de Capri</h2><button class="btn-icono" id="cerrarSis" type="button">Cerrar</button></header>
+    <section class="controles">
+      <h3>Capri <span id="verCapri" class="tenue"></span></h3>
+      <div class="fila">
+        <button id="btnReiniciar" type="button">🔄 Reiniciar</button>
+        <button id="btnApagar" type="button" class="peligro">⏻ Apagar</button>
+        <label class="boton" for="archivoZip">⬆️ Actualizar con zip</label>
+        <input type="file" id="archivoZip" accept=".zip,application/zip" hidden>
+      </div>
+      <p class="nota" id="notaControl"></p>
+      <h3>Voz y oídos</h3>
+      <label class="opcion"><span>Hablar en voz alta</span><input type="checkbox" data-cfg="cfg_voz"></label>
+      <label class="opcion"><span>Decir en voz alta lo que le escribo</span><input type="checkbox" data-cfg="cfg_voz_chat"></label>
+      <label class="opcion"><span>Escuchar cuando digo "Capri"</span><input type="checkbox" data-cfg="cfg_nombre"></label>
+      <label class="opcion"><span>Decir "¿Sí?" en voz alta cuando la llamo (si no, solo se ve en su ojo)</span><input type="checkbox" data-cfg="cfg_si_voz"></label>
+      <label class="opcion"><span>Interrumpirla diciendo "Capri" mientras habla</span><input type="checkbox" data-cfg="cfg_interrumpir"></label>
+      <label class="opcion"><span>Escuchar Discord</span><input type="checkbox" data-cfg="cfg_discord"></label>
+      <label class="opcion"><span>Indicador en la pantalla del PC</span><input type="checkbox" data-cfg="cfg_indicador"></label>
+      <label class="opcion"><span>Ojos (puede mirar tus pantallas si se lo pides)</span><input type="checkbox" data-cfg="cfg_ojos"></label>
+      <label class="opcion"><span>Que comente sola lo que ve</span><input type="checkbox" data-cfg="cfg_ojos_auto"></label>
+      <label class="opcion"><span>Si la pantalla no cambia, mirar igual cada</span>
+        <select data-cfg="cfg_ojos_cada">
+          <option value="1">1 minuto</option><option value="2">2 minutos</option><option value="5">5 minutos</option>
+          <option value="10">10 minutos</option><option value="20">20 minutos</option>
+        </select>
+      </label>
+      <p class="nota" id="notaOjos"></p>
+      <label class="opcion"><span>Tipo de voz</span>
+        <select data-cfg="cfg_motor">
+          <option value="auto">Automática</option>
+          <option value="xtts">Con emoción</option>
+          <option value="ligera">Ligera (privada)</option>
+          <option value="nitida">Nítida (por internet)</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Volumen de su voz en el PC</span>
+        <select data-cfg="cfg_volumen">
+          <option value="10">10%</option><option value="20">20%</option><option value="30">30%</option>
+          <option value="40">40%</option><option value="50">50%</option><option value="60">60%</option>
+          <option value="70">70%</option><option value="80">80%</option><option value="90">90%</option>
+          <option value="100">100%</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Acento japonés (todas las voces)</span>
+        <select data-cfg="cfg_acento">
+          <option value="fuerte">Fuerte (el más japonés)</option>
+          <option value="suave">Suave</option>
+          <option value="latino">Sin acento (latino)</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Voz base de la voz ligera</span>
+        <select data-cfg="cfg_voz_base" id="selVozBase">
+          <option value="jf_alpha">Japonés 1</option>
+          <option value="jf_nezumi">Japonés 2</option>
+          <option value="jf_gongitsune">Japonés 3</option>
+          <option value="jf_tebukuro">Japonés 4</option>
+          <option value="ef_dora">Español</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Tono de la voz ligera</span>
+        <select data-cfg="cfg_tono">
+          <option value="-6">−6 (más grave)</option><option value="-4">−4</option><option value="-2">−2</option>
+          <option value="-1">−1</option><option value="0">0 (normal)</option><option value="1">+1</option>
+          <option value="2">+2</option><option value="4">+4</option><option value="6">+6 (más aguda)</option>
+        </select>
+      </label>
+      <div class="fila">
+        <button id="btnProbarVoz" type="button">▶ Probar voz</button>
+        <button id="btnCallar" type="button">🤫 Callarla ahora</button>
+      </div>
+      <p class="nota" id="notaPrueba"></p>
+      <p class="nota" id="notaVoz"></p>
+      <h3>Voz nítida y efecto</h3>
+      <label class="opcion"><span>Voz base de la voz nítida</span>
+        <select data-cfg="cfg_voz_nitida">
+          <option value="es-MX-DaliaNeural">México (Dalia)</option>
+          <option value="es-US-PalomaNeural">Latina EE. UU. (Paloma)</option>
+          <option value="es-CO-SalomeNeural">Colombia (Salomé)</option>
+          <option value="es-AR-ElenaNeural">Argentina (Elena)</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Ponerle el timbre de Capri (RVC)</span><input type="checkbox" data-cfg="cfg_nitida_timbre"></label>
+      <label class="opcion"><span>Efecto holograma (todas las voces)</span>
+        <select data-cfg="cfg_holograma">
+          <option value="apagado">Apagado</option><option value="suave">Suave</option><option value="fuerte">Fuerte</option>
+        </select>
+      </label>
+      <p class="nota">La voz nítida manda a Microsoft solo el TEXTO de lo que ella dice (no tu voz, tu memoria ni tus pantallas). Di "Capri, voz privada" para volver a la local.</p>
+      <h3>Escritorio y pantallas</h3>
+      <label class="opcion"><span>Su ojo flotante en el escritorio</span><input type="checkbox" data-cfg="cfg_ojo"></label>
+      <label class="opcion"><span>Que se pasee sola entre pantallas de vez en cuando</span><input type="checkbox" data-cfg="cfg_pasear"></label>
+      <label class="opcion"><span>Cuadro de chat en el escritorio</span>
+        <select data-cfg="cfg_cuadro_modo">
+          <option value="globo">Globo: aparece con cada respuesta y se baja solo</option>
+          <option value="fijo">Siempre abierto</option>
+          <option value="manual">Solo cuando hago clic en el ojo</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Monitor donde vive Capri</span>
+        <select data-cfg="cfg_monitor_vive">
+          <option value="principal">El principal</option><option value="1">Monitor 1</option>
+          <option value="2">Monitor 2</option><option value="3">Monitor 3</option><option value="4">Monitor 4</option>
+        </select>
+      </label>
+      <label class="opcion"><span>Qué mira cuando no le dices cuál</span>
+        <select data-cfg="cfg_monitor_mira">
+          <option value="mouse">Donde está el mouse</option><option value="principal">El principal</option>
+          <option value="1">Monitor 1</option><option value="2">Monitor 2</option><option value="3">Monitor 3</option>
+          <option value="4">Monitor 4</option><option value="todas">Todos a la vez</option>
+        </select>
+      </label>
+      <div class="fila"><button id="btnIdentificar" type="button">🔢 Mostrar el número de cada monitor</button></div>
+      <p class="nota" id="notaMonitores">Monitores numerados de izquierda a derecha.</p>
+      <label class="opcion"><span>Que piense antes de tocar (lee tu pantalla y elige qué quisiste decir)</span><input type="checkbox" data-cfg="cfg_agente"></label>
+      <h3>Discord (bot)</h3>
+      <label class="opcion"><span>Tu usuario de Discord</span><input type="text" id="dcUsuario" value="" placeholder="tu usuario" autocomplete="off" style="max-width:160px"></label>
+      <label class="opcion"><span>Token del bot (se guarda solo en tu PC)</span><input type="password" id="dcToken" placeholder="pega aquí el token" autocomplete="off" style="max-width:160px"></label>
+      <div class="fila">
+        <button id="btnDcGuardar" type="button">💾 Guardar y conectar</button>
+        <button id="btnDcEntrar" type="button">🎧 Entrar a mi canal</button>
+        <button id="btnDcSalir" type="button">👋 Salir</button>
+      </div>
+      <p class="nota" id="notaDiscord"></p>
+      <label class="opcion"><span>Hablar dentro de la llamada (todos la oyen)</span><input type="checkbox" data-cfg="cfg_discord_voz"></label>
+      <label class="opcion"><span>Leer mensajes (solo mientras está en la llamada o si le pides)</span><input type="checkbox" data-cfg="cfg_discord_texto"></label>
+      <label class="opcion"><span>Responder a mis amigos si la llaman ("Capri, ...")</span><input type="checkbox" data-cfg="cfg_discord_amigos"></label>
+      <label class="opcion"><span>Mirar sola también mientras juego (puede dar tirones)</span><input type="checkbox" data-cfg="cfg_ojos_en_juego"></label>
+      <label class="opcion"><span>Timbre de Capri también en juegos de pantalla completa (usa la GPU)</span><input type="checkbox" data-cfg="cfg_timbre_en_juego"></label>
+      <h3>League of Legends</h3>
+      <label class="opcion"><span>Aceptar la partida sola cuando salga</span><input type="checkbox" data-cfg="cfg_lol_aceptar"></label>
+      <label class="opcion"><span>Reaccionar a tu partida en vivo (kills, muertes, objetivos)</span>
+        <select data-cfg="cfg_lol_reacciones">
+          <option value="importante">Lo importante</option>
+          <option value="todo">Casi todo</option>
+          <option value="apagado">Apagado</option>
+        </select>
+      </label>
+      <p class="nota">Por voz: "elige a Veigar", "elige Veigar y lockea", "lockea", "banea a Yasuo", "acepta la partida", "busca partida".</p>
+      <h3>Rendimiento</h3>
+      <label class="opcion"><span>Cerebro chico mientras juegas (menos lag)</span><input type="checkbox" data-cfg="cfg_cerebro_juego"></label>
+      <div class="fila">
+        <button id="btnRendimiento" type="button">🔍 Ver qué está pesando</button>
+      </div>
+      <div id="rendimiento"></div>
+    </section>
+    <h3 class="sub">Diagnóstico</h3>
+    <div class="acciones">
+      <button id="btnRevisar" type="button">🔍 Revisar ahora</button>
+      <button id="btnAceptar" type="button" title="Úsalo después de actualizar tú mismo sus archivos">✅ Los cambios los hice yo</button>
+      <button id="btnRespaldar" type="button">💾 Respaldar ahora</button>
+    </div>
+    <div class="resumen" id="resumenSis"></div>
+    <ul id="listaSis" class="lista"></ul>
+  </div>
+</div>
+
+<div id="aviso"><div><h2 id="avisoTitulo">Reiniciando...</h2><p id="avisoTexto">Vuelvo en unos segundos.</p></div></div>
+
+<div id="login">
+  <form id="formLogin">
+    <h2>Conectar con Capri</h2>
+    <p>Pega el token que aparece en la ventana del servidor (o en datos/token.txt).</p>
+    <input id="txtToken" placeholder="Token" autocomplete="off">
+    <button>Entrar</button>
+  </form>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const dispositivo = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "celular" : "pc";
+
+function leer(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+// El link del servidor trae ?t=TOKEN: se guarda y se quita de la barra
+const params = new URLSearchParams(location.search);
+let token = params.get("t") || leer("token");
+if (params.get("t")) { guardar("token", token); history.replaceState(null, "", "/"); }
+
+async function api(ruta, opciones = {}) {
+  const r = await fetch(ruta, { ...opciones, headers: { "Content-Type": "application/json", "x-token": token } });
+  if (r.status === 401) { mostrarLogin(); throw new Error("Token incorrecto"); }
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.detail || ("Error " + r.status));
+  return datos;
+}
+
+// ---------- Chat ----------
+function hora(iso) {
+  return new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function agregar(clase, texto, meta) {
+  $("chat").querySelector(".vacio")?.remove();
+  const div = document.createElement("div");
+  div.className = "msg " + clase;
+  div.textContent = texto;
+  if (meta) { const m = document.createElement("span"); m.className = "meta"; m.textContent = meta; div.appendChild(m); }
+  $("chat").appendChild(div);
+  $("chat").scrollTop = $("chat").scrollHeight;
+  return div;
+}
+
+let ultimoId = 0;
+async function cargarHistorial() {
+  const msgs = await api("/historial?limite=60");
+  $("chat").innerHTML = "";
+  ultimoId = msgs.reduce((m, x) => Math.max(m, x.id), ultimoId);
+  if (!msgs.length) {
+    $("chat").innerHTML = '<p class="vacio">Todavía no se conocen. Salúdala y cuéntale algo de ti.</p>';
+    return;
+  }
+  msgs.forEach(m => agregar(m.rol, m.contenido, hora(m.creado) + " · " + m.dispositivo));
+}
+
+async function revisarEstado() {
+  try {
+    const e = await api("/estado");
+    $("nombre").textContent = e.nombre;
+    document.title = e.nombre;
+    $("led").className = "led " + (e.ok ? "ok" : "mal");
+    const voz = e.voz === "lista" ? ` · voz ${e.voz_motor === "ligera" ? "ligera" : "con emoción"}` : e.voz === "cargando" ? " · cargando voz" : "";
+    $("estado").textContent = e.ok ? `en línea · ${e.recuerdos} recuerdos${voz}` : e.detalle;
+    $("badge").hidden = !e.avisos;
+    $("badge").textContent = e.avisos > 9 ? "9+" : e.avisos;
+  } catch (err) {
+    $("led").className = "led";
+    $("estado").textContent = "sin conexión con el PC";
+  }
+}
+
+$("mirar").onclick = () => {
+  const e = $("entrada");
+  e.value = e.value.trim() ? e.value.trim() + " (mira mi pantalla)" : "Capri, mira mi pantalla";
+  $("form").requestSubmit();
+};
+
+$("form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const texto = $("entrada").value.trim();
+  if (!texto || $("enviar").disabled) return;
+  $("entrada").value = ""; ajustar();
+  agregar("user", texto);
+  $("enviar").disabled = true;
+  const pensando = agregar("assistant pensando", "");
+  pensando.innerHTML = "<span></span><span></span><span></span>";
+  try {
+    const { respuesta, emocion } = await api("/chat", { method: "POST", body: JSON.stringify({ mensaje: texto, dispositivo }) });
+    pensando.remove();
+    agregar("assistant", respuesta);
+    if (vozAqui) reproducir(respuesta, emocion);
+    setTimeout(revisarEstado, 8000); // para ver si aprendió algo
+  } catch (err) {
+    pensando.remove();
+    agregar("error", err.message);
+  } finally {
+    $("enviar").disabled = false;
+    if (dispositivo === "pc") $("entrada").focus();
+  }
+};
+
+function ajustar() { const t = $("entrada"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+$("entrada").addEventListener("input", ajustar);
+$("entrada").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && dispositivo === "pc") { e.preventDefault(); $("form").requestSubmit(); }
+});
+
+// ---------- Voz en este dispositivo (útil en el celular) ----------
+let vozAqui = leer("voz") === "1";
+let audioActual = null;
+function pintarVoz() { $("btnVoz").textContent = vozAqui ? "🔊" : "🔇"; }
+pintarVoz();
+$("btnVoz").onclick = () => {
+  vozAqui = !vozAqui; guardar("voz", vozAqui ? "1" : "0"); pintarVoz();
+  if (!vozAqui && audioActual) { audioActual.pause(); audioActual = null; }
+};
+async function reproducir(texto, emocion) {
+  try {
+    const r = await fetch("/tts", { method: "POST", headers: { "Content-Type": "application/json", "x-token": token },
+                                    body: JSON.stringify({ texto, emocion: emocion || "" }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); agregar("error", d.detail || "No pude traer su voz"); return; }
+    const url = URL.createObjectURL(await r.blob());
+    if (audioActual) audioActual.pause();
+    audioActual = new Audio(url);
+    audioActual.onended = () => URL.revokeObjectURL(url);
+    await audioActual.play();
+  } catch (e) { agregar("error", "Voz: " + e.message); }
+}
+
+$("btnNueva").onclick = async () => {
+  if (!confirm("¿Empezar una charla nueva? Lo que aprendió de ti se mantiene.")) return;
+  try { await api("/nueva-charla", { method: "POST" }); await cargarHistorial(); }
+  catch (e) { agregar("error", e.message); }
+};
+
+// ---------- Recuerdos ----------
+async function cargarRecuerdos() {
+  const lista = $("listaRec");
+  lista.innerHTML = "";
+  const recs = await api("/recuerdos");
+  if (!recs.length) { lista.innerHTML = '<li><div><small>Aún no ha aprendido nada.</small></div></li>'; return; }
+  for (const r of recs) {
+    const li = document.createElement("li");
+    if (r.archivado) li.className = "archivado";
+    const div = document.createElement("div");
+    div.textContent = r.contenido;
+    const meta = document.createElement("small");
+    const tag = r.categoria === "momento" ? '<span class="tag momento">momento</span>'
+      : r.categoria === "sobre_mi" ? '<span class="tag sobre">sobre ella</span>' : `<span class="tag">${r.categoria}</span>`;
+    const vence = r.vence ? `<span class="tag vence">${r.archivado ? "ya pasó" : "hasta " + r.vence.slice(8, 10) + "/" + r.vence.slice(5, 7)}</span>` : "";
+    meta.innerHTML = `${tag}${vence}<span class="estrellas">${"●".repeat(r.importancia)}</span> · ${hora(r.creado)}`;
+    div.appendChild(document.createElement("br"));
+    div.appendChild(meta);
+    const borrar = document.createElement("button");
+    borrar.textContent = "×"; borrar.title = "Olvidar";
+    borrar.onclick = async () => {
+      if (!confirm("¿Que lo olvide?")) return;
+      await api("/recuerdos/" + r.id, { method: "DELETE" });
+      li.remove(); revisarEstado();
+    };
+    li.append(div, borrar);
+    lista.appendChild(li);
+  }
+}
+
+$("btnRec").onclick = () => { $("panel").classList.add("abierto"); cargarRecuerdos().catch(e => alert(e.message)); };
+$("cerrarRec").onclick = () => $("panel").classList.remove("abierto");
+$("panel").onclick = (e) => { if (e.target === $("panel")) $("panel").classList.remove("abierto"); };
+$("nuevoRec").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const txt = $("txtRec").value.trim();
+  if (!txt) return;
+  await api("/recuerdos", { method: "POST", body: JSON.stringify({ contenido: txt, importancia: 4 }) });
+  $("txtRec").value = "";
+  cargarRecuerdos(); revisarEstado();
+};
+
+// ---------- Sistema ----------
+const NIVELES = { error: "Error", alerta: "Alerta", info: "Info" };
+
+async function cargarSistema() {
+  const s = await api("/sistema");
+  const resumen = [];
+  if (s.ultimo_diagnostico) resumen.push("Última revisión: " + hora(s.ultimo_diagnostico));
+  if (s.ultimo_respaldo) resumen.push("Último respaldo: " + hora(s.ultimo_respaldo));
+  $("resumenSis").textContent = resumen.join(" · ") || "Todavía no hay revisiones.";
+
+  const lista = $("listaSis");
+  lista.innerHTML = "";
+  if (!s.avisos.length) { lista.innerHTML = '<li><small>Sin avisos. Todo tranquilo por aquí.</small></li>'; return; }
+  for (const a of s.avisos) {
+    const li = document.createElement("li");
+    if (a.visto) li.style.opacity = ".55";
+    const n = document.createElement("span");
+    n.className = "nivel " + a.nivel;
+    n.textContent = (NIVELES[a.nivel] || a.nivel) + " · " + a.origen;
+    const t = document.createElement("div");
+    t.textContent = a.texto;
+    const f = document.createElement("small");
+    f.textContent = hora(a.creado);
+    li.append(n, t, f);
+    lista.appendChild(li);
+  }
+}
+
+// ---------- Controles ----------
+async function cargarControles() {
+  const c = await api("/control/config");
+  $("verCapri").textContent = "· v" + c.version;
+  document.querySelectorAll("[data-cfg]").forEach(el => {
+    if (el.type === "checkbox") el.checked = c[el.dataset.cfg] === "1"; else el.value = c[el.dataset.cfg];
+  });
+  const voz = { "lista": `lista (${c.voz_motor === "ligera" ? "ligera" : "con emoción"})`, "cargando": "cargando...",
+                "no instalada": "no instalada (instalar_voz.bat)" }[c.voz] || c.voz;
+  const cerebro = c.cerebro_gpu == null ? "dormido" : c.cerebro_gpu >= 90 ? `${c.cerebro_gpu}% en GPU ✔` : `solo ${c.cerebro_gpu}% en GPU ⚠ (lento: usa voz Ligera)`;
+  const ojosTxt = { "listo": "listos", "descargando": "descargando (unos 3 GB, la primera vez)...",
+                   "sin revisar": "se preparan la primera vez que mire", "error": "error: " + c.ojos_error }[c.ojos] || c.ojos;
+  cargarDiscord();
+  $("notaOjos").textContent = `Ojos (${c.ojos_modelo}): ${ojosTxt}. Lo que ve no se guarda: solo lo recuerda unos minutos.`;
+  $("mirar").hidden = c.cfg_ojos !== "1";
+  $("notaVoz").textContent = `Voz: ${voz} · Oídos: ${c.oidos} · Cerebro: ${cerebro}` +
+    (c.voz_error ? ` · ⚠ ${c.voz_error}` : "");
+  return c;
+}
+
+document.querySelectorAll("[data-cfg]").forEach(el => el.addEventListener("change", async () => {
+  const valor = el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
+  try { await api("/control/config", { method: "POST", body: JSON.stringify({ clave: el.dataset.cfg, valor }) }); }
+  catch (e) { alert(e.message); }
+  setTimeout(() => cargarControles().catch(() => {}), 1500);
+}));
+
+function itemRend(texto, detalle, boton, accion) {
+  const d = document.createElement("div"); d.className = "item";
+  const t = document.createElement("span"); t.textContent = texto;
+  if (detalle) { const sm = document.createElement("small"); sm.textContent = " " + detalle; t.append(sm); }
+  d.append(t);
+  if (boton) { const b = document.createElement("button"); b.type = "button"; b.textContent = boton; b.onclick = accion; d.append(b); }
+  return d;
+}
+function tituloRend(t) { const h = document.createElement("h4"); h.textContent = t; return h; }
+
+async function cargarRendimiento() {
+  const caja = $("rendimiento");
+  caja.textContent = "Revisando...";
+  let r;
+  try { r = await api("/sistema/rendimiento"); } catch (e) { caja.textContent = "⚠ " + e.message; return; }
+  caja.textContent = "";
+  const opt = r.ollama_optimizado === true ? "✔ optimizado" : r.ollama_optimizado === false ? "⚠ falta reiniciar Ollama" : "—";
+  caja.append(itemRend(`Ollama: ${opt} · Cerebro de juego (${r.modelo_juego}): ${r.cerebro_juego}` +
+                       (r.ram_libre_gb != null ? ` · RAM libre: ${r.ram_libre_gb} GB` : "") + (r.jugando ? " · 🎮 jugando" : "")));
+  if (r.capris_viejas > 0) {
+    caja.append(itemRend(`Hay ${r.capris_viejas} copia(s) vieja(s) de Capri abiertas`, "gastan RAM y GPU", "Cerrarlas", async () => {
+      const x = await api("/sistema/rendimiento/cerrar-viejas", { method: "POST" }); alert(`Cerré ${x.cerradas}.`); cargarRendimiento();
+    }));
+  }
+  caja.append(tituloRend("En la GPU ahora (modelos de IA)"));
+  if (!r.en_gpu.length) caja.append(itemRend("Nada cargado", "la GPU está libre de IA"));
+  r.en_gpu.forEach(m => caja.append(itemRend(m.nombre, `${m.gb_gpu} GB`)));
+  caja.append(tituloRend("Modelos descargados en Ollama"));
+  r.modelos.forEach(m => caja.append(itemRend(m.nombre, `${m.gb} GB` + (m.lo_usa ? " · lo usa Capri" : " · no lo usa Capri"),
+    m.lo_usa ? null : "🗑 Borrar", async () => {
+      if (!confirm(`¿Borrar ${m.nombre}? Libera ${m.gb} GB de disco. Si otro programa lo usa, lo tendrá que volver a descargar.`)) return;
+      try { await api("/sistema/rendimiento/borrar-modelo", { method: "POST", body: JSON.stringify({ nombre: m.nombre }) }); cargarRendimiento(); }
+      catch (e) { alert(e.message); }
+    })));
+  caja.append(tituloRend("Lo que más RAM usa en tu PC ahora"));
+  r.pesados.forEach(p => caja.append(itemRend(p.nombre, `${p.ram_mb} MB` + (p.procesos > 1 ? ` (${p.procesos} procesos)` : ""))));
+  caja.append(tituloRend("Arrancan solos con Windows"));
+  if (!r.inicio.length) caja.append(itemRend("Nada", ""));
+  r.inicio.forEach(i => caja.append(itemRend(i.nombre, i.donde === "equipo" ? "(quítalo en Administrador de tareas → Aplicaciones de arranque)" : i.comando,
+    i.quitable ? "Quitar del inicio" : null, async () => {
+      if (!confirm(`¿Que "${i.nombre}" ya no arranque solo con Windows? No se desinstala, y guardo cómo era por si lo quieres devolver.`)) return;
+      try { await api("/sistema/rendimiento/quitar-inicio", { method: "POST", body: JSON.stringify({ nombre: i.nombre, donde: i.donde }) }); cargarRendimiento(); }
+      catch (e) { alert(e.message); }
+    })));
+}
+$("btnRendimiento").onclick = cargarRendimiento;
+
+async function cargarDiscord() {
+  try {
+    const d = await api("/discord/estado");
+    if (d.usuario && !$("dcUsuario").value) $("dcUsuario").value = d.usuario;   // valor real, no solo de ejemplo
+    $("dcToken").placeholder = d.tiene_token ? "ya guardado (pega otro para cambiarlo)" : "pega aquí el token";
+    let t = { "sin configurar": "Sin configurar: pon tu usuario y el token.", "instalando": "Instalando el bot (la primera vez tarda)...",
+              "apagado": "Apagado." }[d.estado] || d.detalle || d.estado;
+    if (d.estado === "error") t = "⚠ " + d.detalle;
+    if (d.bot && d.bot.canal) t = `🎧 Escuchando en #${d.bot.canal} (${d.bot.servidor}).`;
+    else if (d.bot && d.bot.listo) t = "Conectada. Di \"Capri, entra al Discord\" o toca Entrar cuando estés en un canal de voz.";
+    else if (d.bot && d.bot.error) t = "⚠ " + d.bot.error;
+    $("notaDiscord").textContent = t;
+  } catch (e) { $("notaDiscord").textContent = e.message; }
+}
+$("btnDcGuardar").onclick = async () => {
+  const token = $("dcToken").value.trim(), usuario = $("dcUsuario").value.trim();
+  try {
+    await api("/discord/config", { method: "POST", body: JSON.stringify({ token: token || null, usuario }) });
+    $("dcToken").value = "";
+    $("notaDiscord").textContent = "Guardado. Conectando (la primera vez instala el bot, puede tardar unos minutos)...";
+    setTimeout(cargarDiscord, 6000);
+  } catch (e) { alert(e.message); }
+};
+for (const [id, accion] of [["btnDcEntrar", "entrar"], ["btnDcSalir", "salir"]]) {
+  $(id).onclick = async () => {
+    try {
+      const r = await api("/discord/" + accion, { method: "POST" });
+      $("notaDiscord").textContent = r.ok === false ? "⚠ " + (r.motivo || "no se pudo") : (accion === "entrar" ? `🎧 Escuchando en #${r.canal}` : "Salió del canal.");
+    } catch (e) { alert(e.message); }
+  };
+}
+$("btnIdentificar").onclick = async () => {
+  try {
+    await api("/sistema/monitores/identificar", { method: "POST" });
+    const ms = await api("/sistema/monitores");
+    $("notaMonitores").textContent = `Tienes ${ms.length} monitor(es): ` +
+      ms.map(m => `${m.numero} (${m.ancho}×${m.alto}${m.principal ? ", principal" : ""})`).join(" · ") + ". Míralos en tus pantallas.";
+  } catch (e) { alert(e.message); }
+};
+
+$("btnCallar").onclick = () => api("/control/callar", { method: "POST" }).catch(e => alert(e.message));
+$("btnProbarVoz").onclick = async () => {
+  const b = $("btnProbarVoz"), nota = $("notaPrueba");
+  b.disabled = true; nota.textContent = "Preparando la voz... (la primera vez puede tardar)";
+  try {
+    await api("/control/probar-voz", { method: "POST", body: JSON.stringify({ voz_base: $("selVozBase").value }) });
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 1000));
+      const c = await cargarControles();
+      const p = c.voz_prueba || "";
+      if (p.startsWith("sonando")) nota.textContent = "🔊 Sonando " + p.slice(8);
+      else if (p.startsWith("ok")) { nota.textContent = "✔ Sonó " + p.slice(3) + ". Si no oíste nada, revisa el volumen o la salida de audio."; break; }
+      else if (p.startsWith("error")) { nota.textContent = "⚠ " + p; break; }
+      else if (i === 59) nota.textContent = "⚠ Tardó demasiado. ¿El cerebro y la voz están usando la GPU a la vez?";
+    }
+  } catch (e) { nota.textContent = "⚠ " + e.message; }
+  b.disabled = false;
+};
+
+function mostrarAviso(titulo, texto) { $("avisoTitulo").textContent = titulo; $("avisoTexto").textContent = texto; $("aviso").classList.add("abierto"); }
+
+async function esperarRegreso(versionNueva) {
+  await new Promise(r => setTimeout(r, 6000));
+  for (let i = 0; i < 90; i++) {
+    try {
+      const r = await fetch("/estado", { headers: { "x-token": token } });
+      if (r.ok) {
+        const e = await r.json();
+        if (!versionNueva || versionNueva === "?" || e.version === versionNueva) { location.reload(); return; }
+      }
+    } catch {}
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  mostrarAviso("No volvió sola 😵‍💫", "Revisa el PC: abre Capri.vbs o iniciar.bat para ver qué pasó.");
+}
+
+$("btnReiniciar").onclick = async () => {
+  if (!confirm("¿Reiniciar a Capri?")) return;
+  try { await api("/control/reiniciar", { method: "POST" }); } catch {}
+  mostrarAviso("Reiniciando...", "Vuelvo en unos segundos.");
+  esperarRegreso();
+};
+
+$("btnApagar").onclick = async () => {
+  const lejos = dispositivo === "celular" ? "\n\nOjo: desde el celular NO vas a poder prenderla otra vez. Solo desde el PC." : "";
+  if (!confirm("¿Apagar a Capri?" + lejos)) return;
+  try { await api("/control/apagar", { method: "POST" }); } catch {}
+  mostrarAviso("Capri se apagó", "Para despertarla: abre Capri.vbs o el acceso directo en el PC.");
+};
+
+$("archivoZip").onchange = async () => {
+  const archivo = $("archivoZip").files[0];
+  $("archivoZip").value = "";
+  if (!archivo) return;
+  if (!confirm(`¿Actualizar a Capri con "${archivo.name}"?\n\nSu memoria, tu .env y la instalación no se tocan. Se guarda una copia del código actual en respaldos/.`)) return;
+  mostrarAviso("Actualizando...", `Subiendo ${archivo.name} (${(archivo.size / 1048576).toFixed(1)} MB)`);
+  try {
+    const r = await fetch("/control/actualizar", { method: "POST", headers: { "x-token": token, "Content-Type": "application/zip" }, body: archivo });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || ("Error " + r.status));
+    if (!d.cambiados.length) { $("aviso").classList.remove("abierto"); alert(d.mensaje); return; }
+    mostrarAviso(`Actualizando a v${d.version}...`, `${d.cambiados.length} archivos nuevos.` +
+      (d.requisitos.length ? " Instalando librerías nuevas, puede tardar unos minutos." : " Reiniciando..."));
+    seguirActualizacion(d.version);
+  } catch (e) { $("aviso").classList.remove("abierto"); alert("No se pudo actualizar: " + e.message); }
+};
+
+async function seguirActualizacion(versionNueva) {
+  for (let i = 0; i < 300; i++) {
+    try {
+      const e = await api("/control/actualizacion");
+      if (e.fase === "instalando") $("avisoTexto").textContent = e.mensaje;
+      if (e.fase === "error") { mostrarAviso("La actualización falló", e.mensaje); return; }
+      if (e.fase === "reiniciando") { $("avisoTexto").textContent = e.mensaje; break; }
+    } catch { break; }
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  esperarRegreso(versionNueva);
+}
+
+$("btnSis").onclick = async () => {
+  $("panelSis").classList.add("abierto");
+  cargarControles().catch(e => $("notaControl").textContent = e.message);
+  try { await cargarSistema(); await api("/sistema/visto", { method: "POST" }); revisarEstado(); }
+  catch (e) { alert(e.message); }
+};
+$("cerrarSis").onclick = () => $("panelSis").classList.remove("abierto");
+$("panelSis").onclick = (e) => { if (e.target === $("panelSis")) $("panelSis").classList.remove("abierto"); };
+$("btnRevisar").onclick = async () => {
+  $("btnRevisar").disabled = true;
+  try {
+    const r = await api("/sistema/revisar", { method: "POST" });
+    await cargarSistema();
+    $("resumenSis").textContent = (r.ok ? "✔ Todo en orden. " : `⚠ ${r.problemas.length} problema(s). `) + $("resumenSis").textContent;
+  } catch (e) { alert(e.message); }
+  finally { $("btnRevisar").disabled = false; }
+};
+$("btnAceptar").onclick = async () => {
+  if (!confirm("¿Confirmas que TÚ cambiaste sus archivos? Si no fuiste tú, no toques esto y revisa qué pasó.")) return;
+  await api("/sistema/aceptar-cambios", { method: "POST" });
+  await cargarSistema(); revisarEstado();
+};
+$("btnRespaldar").onclick = async () => {
+  const r = await api("/sistema/respaldar", { method: "POST" });
+  await cargarSistema();
+  $("resumenSis").textContent = "✔ Guardado en respaldos/" + r.archivo + ". " + $("resumenSis").textContent;
+};
+
+// ---------- Login ----------
+function mostrarLogin() { $("login").classList.add("abierto"); $("txtToken").focus(); }
+$("formLogin").onsubmit = (ev) => {
+  ev.preventDefault();
+  token = $("txtToken").value.trim();
+  guardar("token", token);
+  $("login").classList.remove("abierto");
+  iniciar();
+};
+
+async function iniciar() {
+  if (!token) return mostrarLogin();
+  await revisarEstado();
+  try { await cargarHistorial(); } catch (e) { if (e.message !== "Token incorrecto") agregar("error", e.message); }
+}
+
+// ---------- En vivo: qué hace Capri y mensajes nuevos (por voz o desde otro equipo) ----------
+async function vigilarActividad() {
+  if (document.hidden || !token) return;
+  try {
+    const a = await api("/actividad");
+    const el = $("actividad");
+    const ocupada = a.estado && a.estado !== "inactivo";
+    el.className = ocupada ? "on " + a.estado : "";
+    const etiquetas = { escuchando: "te escucho", entendiendo: "entendiendo", pensando: "pensando", hablando: "hablando" };
+    el.textContent = ocupada ? (etiquetas[a.estado] || a.estado) + "…" : "";
+    $("estado").style.display = ocupada ? "none" : "";
+    if (a.ultimo_mensaje > ultimoId && !$("enviar").disabled) await cargarHistorial();
+  } catch {}
+}
+setInterval(vigilarActividad, 1200);
+
+// Al volver a la app (ej: hablaste desde el PC), se actualiza la conversación
+document.addEventListener("visibilitychange", () => { if (!document.hidden && token) iniciar(); });
+setInterval(revisarEstado, 30000);
+iniciar();
+</script>
+</body>
+</html>

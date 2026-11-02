@@ -1,0 +1,16 @@
+{
+  "name": "capri-discord",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oídos de Capri en Discord: entra a tu canal de voz y le pasa a Capri lo que dice cada persona.",
+  "main": "bot.js",
+  "scripts": { "start": "node bot.js" },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "@snazzah/davey": "^0.1.12",
+    "discord.js": "^14.27.0",
+    "libsodium-wrappers": "^0.8.4",
+    "opusscript": "^0.0.8",
+    "prism-media": "^1.3.5"
+  }
+}

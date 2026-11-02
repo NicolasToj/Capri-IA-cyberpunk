@@ -1,0 +1,21 @@
+# Memoria, historial, configuración y claves de Capri (privado: nunca se sube)
+datos/
+respaldos/
+.env
+
+# Entornos y dependencias
+venv/
+.venv/
+__pycache__/
+*.pyc
+discord_bot/node_modules/
+
+# Voces (cada uno pone las suyas; ver README)
+voz/muestras/*.wav
+voz/rvc/*.pth
+voz/rvc/*.index
+
+# Paquetes de actualización y otros
+*.zip
+manifiesto.json
+*.log

@@ -1,0 +1,8 @@
+# Voz y oídos de Capri (los instala instalar_voz.bat)
+# PyTorch se instala aparte, con soporte para tu GPU NVIDIA.
+coqui-tts==0.28.0
+transformers>=4.57,<4.58
+faster-whisper==1.2.1
+sounddevice>=0.5
+soundfile>=0.12
+pynput>=1.7
