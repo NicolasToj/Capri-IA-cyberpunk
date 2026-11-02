@@ -52,7 +52,7 @@
 **🧠 Memoria y personalidad**
 - Recuerda lo que le cuentas (búsqueda semántica con embeddings) y lo usa para molestarte con cariño.
 - Escribe su propio **diario** y sabe qué versión de sí misma es.
-- Personalidad editable en `personalidad.json`.
+- Personalidad editable en `capri/personalidad.json`.
 
 **🎮 League of Legends** (con las APIs oficiales locales de Riot, sin mouse)
 - En el cliente: *"dale play"*, *"crea una sala de ARAM"*, *"pon mid y support"*, *"busca partida"*, *"acepta"*, *"banea a Yasuo"*, *"elige a Veigar y lockea"*.
@@ -90,7 +90,27 @@ flowchart LR
     SERVIDOR --> OJO["escritorio.py<br/>ojo flotante (Tk)"]
 ```
 
-| Archivo | Qué hace |
+### 📁 Estructura
+
+```
+📦 capri-ia-cyberpunk
+├── 📄 README.md          ← estás aquí
+├── 📄 LICENSE
+├── 📁 docs/              ← comandos, manual, versiones, licencias
+└── 📁 capri/             ← la app completa (esto es lo que se instala)
+    ├── ▶️ instalar.bat · Capri.vbs · iniciar.bat · apagar.bat
+    ├── 🧠 nucleo.py · servidor.py · comandos.py
+    ├── 🗣️ voz.py · acento.py · oidos.py
+    ├── 👁️ ojos.py · escritorio.py
+    ├── 🖱️ manos.py · navegar.py · agente.py
+    ├── 🎮 lol.py · partida.py
+    ├── 💬 discordia.py · discord_bot/
+    ├── ⚙️ rendimiento.py · diagnostico.py · control.py
+    ├── 🎨 personalidad.json · sobre_mi.md · web/
+    └── 🔊 voz/            ← tus voces (opcional)
+```
+
+| Archivo (en `capri/`) | Qué hace |
 |---|---|
 | `capri.pyw` | Arranca todo: servidor, voz, oídos, ojo e icono en la bandeja |
 | `servidor.py` | API local (FastAPI): decide si es orden, clic, LoL, Discord o charla |
@@ -113,13 +133,13 @@ flowchart LR
 
 1. Instala **[Python 3.12](https://www.python.org/downloads/)** (marca *"Add python.exe to PATH"*) y **[Ollama](https://ollama.com/download)**.
 2. Descarga este repositorio (**Code → Download ZIP**) y descomprímelo, por ejemplo en `C:\Capri`.
-3. Abre **`instalar.bat`**: crea el entorno, instala lo necesario y descarga los modelos de Ollama (unos 10 GB).
+3. Entra a la carpeta **`capri`** y abre **`instalar.bat`**: crea el entorno, instala lo necesario y descarga los modelos de Ollama (unos 10 GB).
 4. *(Opcional)* Voz con emoción: **`instalar_voz.bat`**. Voz ligera: **`instalar_voz_ligera.bat`**.
 5. Abre **`Capri.vbs`**. Aparece su ojo y un icono junto al reloj.
-6. *(Opcional)* Copia `.env.example` como `.env` para cambiar el micrófono, la tecla, los modelos, etc.
+6. *(Opcional)* Copia `capri/.env.example` como `capri/.env` para cambiar el micrófono, la tecla, los modelos, etc.
 
 ### Su voz
-Este repositorio **no incluye** muestras de voz ni modelos de voz entrenados (`voz/muestras/*.wav`, `voz/rvc/*.pth`).
+Este repositorio **no incluye** muestras de voz ni modelos de voz entrenados (`capri/voz/muestras/*.wav`, `capri/voz/rvc/*.pth`).
 Sin ellos usa la **voz nítida** (edge-tts) y funciona igual. Para darle una voz propia, mira la sección de voces del [manual](docs/MANUAL.md).
 Usa solo voces que tengas derecho a usar.
 
@@ -150,9 +170,9 @@ Crea un bot en el [portal de desarrolladores de Discord](https://discord.com/dev
 
 ## 🎨 Personalizarla
 
-- **`personalidad.json`**: su forma de ser y ejemplos de cómo habla. Donde dice `{usuario}` va tu nombre.
-- **`.env`** (copia `.env.example`): micrófono, tecla, modelos, zona horaria…
-- **`web/index.html`**: el chat y sus colores.
+- **`capri/personalidad.json`**: su forma de ser y ejemplos de cómo habla. Donde dice `{usuario}` va tu nombre.
+- **`capri/.env`** (copia `capri/.env.example`): micrófono, tecla, modelos, zona horaria…
+- **`capri/web/index.html`**: el chat y sus colores.
 
 ---
 

@@ -1,5 +1,7 @@
 # 📖 Manual de Capri
 
+> Todas las rutas de este manual están dentro de la carpeta **`capri/`**.
+
 ## 🟢 Uso diario
 
 - **`Capri.vbs`** (o su acceso directo): la despierta. Si ya estaba despierta, abre el chat.

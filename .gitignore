@@ -1,21 +1,21 @@
-# Memoria, historial, configuración y claves de Capri (privado: nunca se sube)
-datos/
-respaldos/
-.env
+# Memoria, historial, configuración y claves (privado: nunca se sube)
+capri/datos/
+capri/respaldos/
+capri/.env
 
 # Entornos y dependencias
-venv/
-.venv/
+capri/venv/
+capri/.venv/
 __pycache__/
 *.pyc
-discord_bot/node_modules/
+capri/discord_bot/node_modules/
 
-# Voces (cada uno pone las suyas; ver README)
-voz/muestras/*.wav
-voz/rvc/*.pth
-voz/rvc/*.index
+# Voces (cada uno pone las suyas)
+capri/voz/muestras/*.wav
+capri/voz/rvc/*.pth
+capri/voz/rvc/*.index
 
-# Paquetes de actualización y otros
+# Paquetes y registros
 *.zip
-manifiesto.json
+capri/manifiesto.json
 *.log
